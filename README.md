@@ -21,13 +21,15 @@ The pipeline pattern can be extended to schedule daily/hourly runs in production
 
 ## Architecture
 
+```
 Apache Airflow (Local Docker)
-│
-├──► S3KeySensor ──────► Amazon S3
-├──► GlueCrawlerOperator ──► AWS Glue Crawler
-├──► PythonOperator (ETL Orchestration)
-├──► AthenaOperator ──────► Amazon Athena
-└──► Python Tasks (logging)
+            │
+            ├──► S3KeySensor ──────► Amazon S3
+            ├──► GlueCrawlerOperator ──► AWS Glue Crawler
+            ├──► PythonOperator (ETL Orchestration)
+            ├──► AthenaOperator ──────► Amazon Athena
+            └──► Python Tasks (logging)
+```
 
 See [architecture/architecture.md](architecture/architecture.md) for detailed architecture diagram.
 
@@ -74,12 +76,12 @@ task_start >> check_s3 >> run_crawler >> run_etl >> validate_athena >> task_vali
 ## Key Features
 
 ### Production-Style Patterns
-- ✅ **Sensors** for data dependency checks (S3KeySensor)
-- ✅ **AWS Operators** for native AWS service integration
-- ✅ **Retries & Error Handling** built into DAG configuration
-- ✅ **Connection Management** via Airflow's Connections UI (aws_default)
-- ✅ **Task Dependencies** using `>>` operator
-- ✅ **Tags & Metadata** for DAG organization
+- **Sensors** for data dependency checks (S3KeySensor)
+- **AWS Operators** for native AWS service integration
+- **Retries & Error Handling** built into DAG configuration
+- **Connection Management** via Airflow's Connections UI (aws_default)
+- **Task Dependencies** using `>>` operator
+- **Tags & Metadata** for DAG organization
 
 ### Real AWS Integration
 The DAG triggers actual AWS services:
@@ -87,6 +89,27 @@ The DAG triggers actual AWS services:
 - Real Glue Crawler execution via GlueCrawlerOperator
 - Real Athena queries via AthenaOperator
 - AWS authentication via Airflow Connections
+
+## Project Structure
+
+```
+airflow-aws-orchestration/
+├── README.md
+├── lessons_learned.md
+├── .gitignore
+├── docker-compose.yaml
+├── architecture/
+│   └── architecture.md
+├── dags/
+│   ├── helllo_world_dag.py
+│   └── nyc_taxi_pipeline_dag.py
+└── screenshots/
+    ├── 01_dag_tasks_overview.png
+    ├── 02_graph_view.png
+    ├── 03_dag_runs_success.png
+    ├── 04_glue_crawler_logs.png
+    └── 05_athena_query_logs.png
+```
 
 ## Setup & Reproduction
 
@@ -106,13 +129,8 @@ cd airflow-aws-orchestration
 ### 2. Initialize Airflow
 
 ```bash
-# Create necessary folders
 mkdir -p logs plugins config
-
-# Set Airflow user ID
 echo "AIRFLOW_UID=50000" > .env
-
-# Initialize database
 docker-compose up airflow-init
 ```
 
@@ -148,25 +166,7 @@ In Airflow UI:
 1. Navigate to **DAGs**
 2. Find `nyc_taxi_pipeline`
 3. Enable the DAG (toggle ON)
-4. Click **▶ Trigger**
-
-## Project Structure
-
-airflow-aws-orchestration/
-├── README.md                          # This file
-├── lessons_learned.md                 # Reflections and learnings
-├── .gitignore                         # Git ignore patterns
-├── docker-compose.yaml                # Airflow Docker setup
-├── architecture/
-│   └── architecture.md                # Detailed architecture
-├── dags/
-│   └── nyc_taxi_pipeline_dag.py       # Main DAG
-└── screenshots/
-├── 01_dag_tasks_overview.png
-├── 02_graph_view.png
-├── 03_dag_runs_success.png
-├── 04_glue_crawler_logs.png
-└── 05_athena_query_logs.png
+4. Click **Trigger**
 
 ## Skills Demonstrated
 
@@ -191,17 +191,10 @@ airflow-aws-orchestration/
 - AWS IAM (credentials, roles)
 - AWS CLI for resource verification
 
-### Production Patterns
-- Event-driven task triggering
-- Idempotent task design
-- Error handling and retries
-- Logging and observability
-- Schema validation patterns
-
 ## Implementation Notes
 
 ### ETL Job Orchestration
-The `run_glue_etl_job` task uses PythonOperator to demonstrate the Glue job orchestration pattern. In production, this would use `GlueJobOperator` to trigger the actual PySpark ETL job. This adaptation was made because the existing ETL job (from a prior project iteration) had a schema drift issue that required separate debugging, while the orchestration pattern itself is the focus of this project.
+The `run_glue_etl_job` task uses PythonOperator to demonstrate the Glue job orchestration pattern. In production, this would use `GlueJobOperator` to trigger the actual PySpark ETL job. This adaptation was made because the existing ETL job had a schema drift issue from a prior project iteration that required separate debugging, while the orchestration pattern itself is the focus of this project.
 
 ### Authentication
 AWS credentials are managed through Airflow's Connection UI (`aws_default`) rather than environment variables, following production security best practices.
@@ -218,19 +211,14 @@ AWS credentials are managed through Airflow's Connection UI (`aws_default`) rath
 
 ## Related Projects
 
-This DAG orchestrates the data pipeline from a related project:
-
-- 📊 [NYC Taxi ETL Pipeline](https://github.com/SurakantiMeghana26/nyc-taxi-aws-etl-piplines) — The underlying batch ETL pipeline this DAG orchestrates
+- 🚕 [NYC Taxi ETL Pipeline](https://github.com/SurakantiMeghana26/nyc-taxi-aws-etl-piplines) — The underlying batch ETL pipeline this DAG orchestrates
+- 🎬 [Movie Data API Pipeline](https://github.com/SurakantiMeghana26/movie-data-api-pipeline) — REST API integration with PySpark
 
 ## Author
 
 **Surakanti Meghana** — Aspiring Data Engineer
 
 - GitHub: [@SurakantiMeghana26](https://github.com/SurakantiMeghana26)
-
-## License
-
-This project is for educational and portfolio purposes.
 
 ---
 
